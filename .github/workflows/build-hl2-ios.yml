@@ -1,0 +1,63 @@
+name: HL2 iOS Build (unsigned IPA)
+
+# Builds the Source engine for iOS (device, arm64) with HL2 game code,
+# using ANGLE (OpenGL ES -> Metal translation) for rendering.
+# Produces an unsigned .ipa artifact. No game content is included --
+# you must copy your own legally owned "hl2" folder onto the device.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "iOS bundle identifier for the packaged app"
+        required: true
+        default: com.dfilin787.hl2ios
+        type: string
+
+jobs:
+  build-hl2-ipa:
+    runs-on: macos-15
+    timeout-minutes: 150
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Make iOS scripts executable
+        run: chmod +x scripts/ios/*.sh waf
+
+      - name: Cache iOS thirdparty deps + ANGLE
+        id: deps-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib/darwin/aarch64
+            Frameworks
+            thirdparty/angle
+            build-ios-deps
+          key: ios-deps-${{ runner.os }}-${{ hashFiles('scripts/ios/build-deps.sh', 'scripts/ios/fetch-angle.sh', 'scripts/ios/ios.toolchain.cmake') }}
+
+      - name: Fetch prebuilt ANGLE
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: scripts/ios/fetch-angle.sh
+
+      - name: Build thirdparty deps (zlib, libpng, libjpeg, freetype, curl, SDL2)
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: scripts/ios/build-deps.sh
+
+      - name: Build engine (HL2) and package IPA
+        env:
+          GAME: hl2
+          BUNDLE_NAME: hl2
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: scripts/ios/package-ipa.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl2-ios-unsigned-ipa
+          path: "*.ipa"
+          if-no-files-found: error
+          retention-days: 14
