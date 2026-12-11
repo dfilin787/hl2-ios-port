@@ -1,0 +1,287 @@
+name: iOS IPA (unsigned)
+
+# Manual trigger only. This is a heavy, multi-stage macOS build (cross-compiling
+# zlib/libpng/libjpeg/freetype/curl/SDL2 for iOS device plus the engine itself), and
+# macOS runner minutes are expensive -- unlike the desktop targets in build.yml, this
+# should not run on every push/PR.
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "Which game's client/server to build (content itself is not included; you must supply your own game files)"
+        required: true
+        default: portal2
+        type: choice
+        options:
+          - portal
+          - portal2
+      bundle_id:
+        description: "iOS bundle identifier for the packaged app"
+        required: true
+        default: com.yourname.sourceengine
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-15
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Make iOS scripts executable
+        run: chmod +x scripts/ios/*.sh waf
+
+      - name: Inject VScript and generate wscript
+        if: ${{ inputs.game == 'portal2' || inputs.game == 'portal' }}
+        run: |
+          echo "===> Portal series detected. Injecting VScript..."
+          mkdir temp_leak
+          git -C temp_leak init
+          git -C temp_leak remote add origin https://github.com/3kh0/portal-2.git
+          git -C temp_leak fetch --depth 1 origin cbd804efac775f8b8a2d64b8b4d8960a3a8712bb
+          git -C temp_leak checkout --detach FETCH_HEAD
+          cp -r temp_leak/vscript ./
+          # Keep the server-side Entity Maker helper from the pinned Portal 2 source.
+          test -s game/server/spawn_helper.nut
+          # The leaked .nut files may be stored as Windows-1252 while this
+          # repository keeps UTF-8. Normalize the source bytes before comparing.
+          compare_nut_source() {
+            local source="$1"
+            local target="$2"
+            iconv -f WINDOWS-1252 -t UTF-8 "$source" | cmp - "$target"
+          }
+          compare_nut_source temp_leak/game/server/spawn_helper.nut game/server/spawn_helper.nut
+          compare_nut_source temp_leak/game/server/vscript_server.nut game/server/portal2/vscript_server.nut
+          compare_nut_source temp_leak/game/client/vscript_client.nut game/client/portal2/vscript_client.nut
+          grep -F '"spawn_helper.nut"' game/server/server_base.vpc
+
+          # Restore the original Portal 2 client/server Squirrel bootstrap scripts.
+          # Valve's VPC generated these byte-array headers from the .nut files.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def emit_header(source_name, header_name, symbol):
+              source = Path(source_name).read_bytes()
+              values = ["0x%02x" % value for value in source]
+              values.append("0x00")
+              lines = [", ".join(values[i:i + 16]) for i in range(0, len(values), 16)]
+              body = "static unsigned char %s[] = {\n    %s\n};\n" % (symbol, ",\n    ".join(lines))
+              target = Path(header_name)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_text(body, encoding="ascii")
+
+          emit_header(
+              "game/server/portal2/vscript_server.nut",
+              "game/server/portal2/vscript_server_nut.h",
+              "g_Script_vscript_server",
+          )
+          emit_header(
+              "game/server/spawn_helper.nut",
+              "game/server/spawn_helper_nut.h",
+              "g_Script_spawn_helper",
+          )
+          emit_header(
+              "game/client/portal2/vscript_client.nut",
+              "game/client/portal2/vscript_client_nut.h",
+              "g_Script_vscript_client",
+          )
+          PY
+          test -s game/server/portal2/vscript_server.nut
+          test -s game/client/portal2/vscript_client.nut
+          test -s game/server/portal2/vscript_server_nut.h
+          test -s game/server/spawn_helper_nut.h
+          grep -F "g_Script_spawn_helper" game/server/spawn_helper_nut.h
+          test -s game/client/portal2/vscript_client_nut.h
+          rm -rf temp_leak
+
+          # Fail early if the pinned Portal 2 VScript source snapshot is incomplete.
+          test -s vscript/vscript.cpp
+          test -s vscript/vscript.vpc
+          test -s vscript/languages/squirrel/vsquirrel/vsquirrel.cpp
+          test -s vscript/languages/squirrel/vsquirrel/init.nut
+          test -s vscript/languages/squirrel/sqplus/SqPlus.cpp
+          test -s vscript/languages/squirrel/sqplus/SquirrelObject.cpp
+          test -s vscript/languages/squirrel/sqplus/SquirrelVM.cpp
+          test -s vscript/languages/squirrel/squirrel/sqapi.cpp
+          test -s vscript/languages/squirrel/sqdbg/sqrdbg.cpp
+          test -s vscript/languages/lua/vlua/vlua.cpp
+          test -s vscript/languages/lua/lua-5.1.4/src/lapi.c
+          test -s vscript/languages/lua/lua-5.1.4/src/lauxlib.c
+          test -s vscript/languages/lua/lua-5.1.4/src/lvm.c
+          test -s vscript/languages/lua/lua-5.1.4/src/lua.h
+          test -s vscript/languages/lua/lua-5.1.4/src/luaconf.h
+          test -s vscript/languages/lua/vlua/vec3.cpp
+          test -s vscript/languages/squirrel/sqplus/SquirrelBindingsUtils.cpp
+
+          cat > vscript/wscript <<'PY'
+          #! /usr/bin/env python
+          # encoding: utf-8
+
+          import os
+
+          def options(conf):
+              pass
+
+          def configure(conf):
+              pass
+
+          def build(bld):
+              # Valve's VScript build generates this header from init.nut before
+              # compiling vsquirrel.cpp. Reproduce texttoarray.pl byte-for-byte.
+              init_path = os.path.join(
+                  bld.path.abspath(),
+                  'languages', 'squirrel', 'vsquirrel', 'init.nut'
+              )
+              header_path = os.path.join(
+                  bld.path.abspath(),
+                  'languages', 'squirrel', 'vsquirrel', 'init_nut.h'
+              )
+              with open(init_path, 'rb') as source_file:
+                  init_data = source_file.read()
+              with open(header_path, 'w') as header_file:
+                  header_file.write('static unsigned char g_Script_init[] = {\n    ')
+                  for index, byte in enumerate(init_data):
+                      header_file.write('0x%02x,' % byte)
+                      if index % 20 == 19:
+                          header_file.write('\n    ')
+                  header_file.write('0x00\n};\n')
+
+              squirrel_cpp = [
+                  'vscript.cpp',
+                  'languages/squirrel/vsquirrel/vsquirrel.cpp',
+                  'languages/squirrel/squirrel/sqapi.cpp',
+                  'languages/squirrel/squirrel/sqbaselib.cpp',
+                  'languages/squirrel/squirrel/sqclass.cpp',
+                  'languages/squirrel/squirrel/sqcompiler.cpp',
+                  'languages/squirrel/squirrel/sqdebug.cpp',
+                  'languages/squirrel/squirrel/sqfuncstate.cpp',
+                  'languages/squirrel/squirrel/sqlexer.cpp',
+                  'languages/squirrel/squirrel/sqmem.cpp',
+                  'languages/squirrel/squirrel/sqobject.cpp',
+                  'languages/squirrel/squirrel/sqstate.cpp',
+                  'languages/squirrel/squirrel/sqtable.cpp',
+                  'languages/squirrel/squirrel/sqvm.cpp',
+                  'languages/squirrel/sqdbg/sqrdbg.cpp',
+                  'languages/squirrel/sqdbg/sqdbgserver.cpp',
+                  'languages/squirrel/sqstdlib/sqstdaux.cpp',
+                  'languages/squirrel/sqstdlib/sqstdblob.cpp',
+                  'languages/squirrel/sqstdlib/sqstdmath.cpp',
+                  'languages/squirrel/sqstdlib/sqstdrex.cpp',
+                  'languages/squirrel/sqstdlib/sqstdstream.cpp',
+                  'languages/squirrel/sqstdlib/sqstdstring.cpp',
+                  'languages/squirrel/sqplus/SqPlus.cpp',
+                  'languages/squirrel/sqplus/SquirrelBindingsUtils.cpp',
+                  'languages/squirrel/sqplus/SquirrelObject.cpp',
+                  'languages/squirrel/sqplus/SquirrelVM.cpp',
+                  'languages/lua/vlua/vlua.cpp',
+                  'languages/lua/vlua/vec3.cpp',
+              ]
+
+              lua_c = [
+                  'languages/lua/lua-5.1.4/src/lapi.c',
+                  'languages/lua/lua-5.1.4/src/lauxlib.c',
+                  'languages/lua/lua-5.1.4/src/lbaselib.c',
+                  'languages/lua/lua-5.1.4/src/lcode.c',
+                  'languages/lua/lua-5.1.4/src/ldblib.c',
+                  'languages/lua/lua-5.1.4/src/ldebug.c',
+                  'languages/lua/lua-5.1.4/src/ldo.c',
+                  'languages/lua/lua-5.1.4/src/ldump.c',
+                  'languages/lua/lua-5.1.4/src/lfunc.c',
+                  'languages/lua/lua-5.1.4/src/lgc.c',
+                  'languages/lua/lua-5.1.4/src/linit.c',
+                  'languages/lua/lua-5.1.4/src/liolib.c',
+                  'languages/lua/lua-5.1.4/src/llex.c',
+                  'languages/lua/lua-5.1.4/src/lmathlib.c',
+                  'languages/lua/lua-5.1.4/src/lmem.c',
+                  'languages/lua/lua-5.1.4/src/loadlib.c',
+                  'languages/lua/lua-5.1.4/src/lobject.c',
+                  'languages/lua/lua-5.1.4/src/lopcodes.c',
+                  'languages/lua/lua-5.1.4/src/loslib.c',
+                  'languages/lua/lua-5.1.4/src/lparser.c',
+                  'languages/lua/lua-5.1.4/src/lstate.c',
+                  'languages/lua/lua-5.1.4/src/lstring.c',
+                  'languages/lua/lua-5.1.4/src/lstrlib.c',
+                  'languages/lua/lua-5.1.4/src/ltable.c',
+                  'languages/lua/lua-5.1.4/src/ltablib.c',
+                  'languages/lua/lua-5.1.4/src/ltm.c',
+                  'languages/lua/lua-5.1.4/src/lundump.c',
+                  'languages/lua/lua-5.1.4/src/lvm.c',
+                  'languages/lua/lua-5.1.4/src/lzio.c',
+                  'languages/lua/lua-5.1.4/src/print.c',
+              ]
+
+              missing_sources = [
+                  path for path in squirrel_cpp + lua_c
+                  if not os.path.isfile(os.path.join(bld.path.abspath(), path))
+              ]
+              if missing_sources:
+                  raise RuntimeError(
+                      'Portal 2 VScript source manifest is incomplete: ' +
+                      ', '.join(missing_sources)
+                  )
+
+              bld.shlib(
+                  features='c cxx',
+                  source=squirrel_cpp + lua_c,
+                  target='vscript',
+                  name='vscript',
+                  includes=[
+                      '.',
+                      'languages',
+                      'languages/squirrel/include',
+                      'languages/squirrel/sqplus',
+                      'languages/lua/lua-5.1.4/src',
+                      '../public',
+                      '../common',
+                  ],
+                  defines=['VSCRIPT_DLL_EXPORT', 'LUA_MOD_CASE_INSENSITIVE'],
+                  cflags=['-fno-strict-aliasing'],
+                  cxxflags=[
+                      '-std=c++11',
+                      '-fexceptions',
+                      '-Wno-write-strings',
+                      '-Wno-invalid-offset',
+                  ],
+                  use=['tier0', 'tier1', 'vstdlib', 'mathlib'],
+                  install_path=bld.env.LIBDIR,
+              )
+          PY
+          echo "===> VScript successfully injected!"
+
+      - name: Cache iOS thirdparty deps + ANGLE
+        id: deps-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib/darwin/aarch64
+            Frameworks
+            thirdparty/angle
+            build-ios-deps
+          key: ios-deps-${{ runner.os }}-${{ hashFiles('scripts/ios/build-deps.sh', 'scripts/ios/fetch-angle.sh', 'scripts/ios/ios.toolchain.cmake') }}-${{ hashFiles('.gitmodules') }}
+
+      - name: Fetch prebuilt ANGLE
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: scripts/ios/fetch-angle.sh
+
+      - name: Build thirdparty deps (zlib, libpng, libjpeg, freetype, curl, SDL2)
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: scripts/ios/build-deps.sh
+
+      - name: Build engine and package IPA
+        env:
+          GAME: ${{ inputs.game }}
+          BUNDLE_NAME: ${{ inputs.game }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}.${{ inputs.game }}
+        run: scripts/ios/package-ipa.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ inputs.game }}-unsigned-ipa
+          path: "*.ipa"
+          if-no-files-found: error
+          retention-days: 14
