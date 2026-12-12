@@ -117,6 +117,7 @@ def build(bld):
             'languages/lua/lua-5.1.4/src',
             '../public',
             '../public/tier0',
+            '../public/tier1',
             '../common',
         ],
         defines=['VSCRIPT_DLL_EXPORT', 'LUA_MOD_CASE_INSENSITIVE'],
