@@ -6,10 +6,10 @@
 
 #include "interface.h"
 #include "vscript/ivscript.h"
-#include "languages/gm/vgm/vgm.h"
+// GameMonkey VM (Windows-only) is not built for iOS.
 #include "languages/squirrel/vsquirrel/vsquirrel.h"
 #include "languages/lua/vlua/vlua.h"
-#include "languages/python/vpython/vpython.h"
+// Python VM is not built for iOS.
 #include "vstdlib/random.h"
 #include "tier1/tier1.h"
 

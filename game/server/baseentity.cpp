@@ -7486,6 +7486,14 @@ BEGIN_SCRIPTDESC_ROOT( CBaseEntity, "Base entity class" )
 	DEFINE_SCRIPTFUNC( GetClassname, "Get the entity classname" )
 END_SCRIPTDESC()
 
+// The macro above emits the free-function template specialization
+// GetScriptDesc<CBaseEntity>(CBaseEntity*). The class also declares a static
+// member GetScriptDesc() (used by RegisterInstance call sites); bridge it.
+ScriptClassDesc_t *CBaseEntity::GetScriptDesc()
+{
+	return ::GetScriptDesc( (CBaseEntity *)NULL );
+}
+
 // --- VScript Implementation ---
 
 bool CBaseEntity::ValidateScriptScope()
