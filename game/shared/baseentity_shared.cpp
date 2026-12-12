@@ -2566,26 +2566,9 @@ bool CBaseEntity::IsToolRecording() const
 }
 #endif
 
-HSCRIPT CBaseEntity::GetScriptInstance()
-{
-#ifndef CLIENT_DLL
-	if ( !m_hScriptInstance )
-	{
-		char szName[1024];
-		if ( m_iszScriptId == NULL_STRING )
-		{
-			g_pScriptVM->GenerateUniqueKey( ( m_iName != NULL_STRING ) ? STRING(GetEntityName()) : GetClassname(), szName, sizeof(szName) );
-			m_iszScriptId = AllocPooledString( szName );
-		}
-		// Передаем 'this' в GetScriptDesc, как требует шаблон ivscript.h
-		m_hScriptInstance = g_pScriptVM->RegisterInstance( GetScriptDesc(), this );
-		g_pScriptVM->SetInstanceUniqeId( m_hScriptInstance, STRING(m_iszScriptId) );
-	}
-	return m_hScriptInstance;
-#else
-	return NULL;
-#endif
-}
+// CBaseEntity::GetScriptInstance() is defined in game/server/baseentity.cpp.
+// (The fork also had a copy here; that produced a duplicate symbol because this
+// file is linked into the server as well.)
 
 
 
