@@ -94,9 +94,11 @@ projects={
 		'utils/vtex',
 		'unicode',
 		'video',
-		# 'vscript' is added conditionally further down for portal/portal2 only.
-		# It is not part of the vendored tree, so listing it unconditionally makes
-		# every other game (hl2, episodic, ...) fail with "Cannot read the folder".
+		# 'vscript' is required by the game code regardless of which game is being
+		# built: game/shared/baseentity_shared.cpp and game/server/baseentity.cpp use
+		# g_pScriptVM unconditionally, and game/server/point_template.cpp pulls in
+		# spawn_helper_nut.h. Its sources are vendored in vscript/.
+		'vscript',
 	],
 	'tests': [
 		'appframework',
@@ -680,8 +682,6 @@ def configure(conf):
 		conf.add_subproject(projects['dedicated'])
 	else:
 		game_projects = list(projects['game'])
-		if conf.options.GAMES in ['portal', 'portal2']:
-			game_projects.append('vscript')
 		conf.add_subproject(game_projects)
 
 def build(bld):
@@ -710,6 +710,4 @@ def build(bld):
 			projects['game'] += ['togl']
 
 		game_projects = list(projects['game'])
-		if bld.env.GAMES in ['portal', 'portal2']:
-			game_projects.append('vscript')
 		bld.add_subproject(game_projects)
