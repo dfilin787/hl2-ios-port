@@ -116,6 +116,7 @@ def build(bld):
             'languages/squirrel/sqplus',
             'languages/lua/lua-5.1.4/src',
             '../public',
+            '../public/tier0',
             '../common',
         ],
         defines=['VSCRIPT_DLL_EXPORT', 'LUA_MOD_CASE_INSENSITIVE'],
