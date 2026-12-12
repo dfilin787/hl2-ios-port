@@ -611,6 +611,8 @@ public:
 	int			GetParentAttachment();
 
 	string_t	GetEntityName();
+	const char *GetEntityNameAsCStr();	// VScript support (fork addition)
+	void		MarkNeedsNamePurge();		// VScript support (fork addition)
 
 	bool		NameMatches( const char *pszNameOrWildcard );
 	bool		ClassMatches( const char *pszClassOrWildcard );
@@ -1985,6 +1987,19 @@ inline int CBaseEntity::GetParentAttachment()
 inline string_t CBaseEntity::GetEntityName() 
 { 
 	return m_iName; 
+}
+
+// VScript/point_template support (methods exist in the Portal 2 codebase; the
+// fork's point_template.cpp calls them for every game).
+inline const char *CBaseEntity::GetEntityNameAsCStr()
+{
+	return STRING( m_iName );
+}
+
+inline void CBaseEntity::MarkNeedsNamePurge()
+{
+	// Source 2017 pools fixed-up strings for the lifetime of the game; there is
+	// no per-entity purge to trigger. Kept as a no-op for API compatibility.
 }
 
 inline void CBaseEntity::SetName( string_t newName )

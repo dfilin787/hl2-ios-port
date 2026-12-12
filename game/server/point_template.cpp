@@ -14,6 +14,21 @@
 #include "tier0/icommandline.h"
 #include "mapentities_shared.h"
 #include "spawn_helper_nut.h"
+#include "vscript/ivscript.h"
+
+// The global script VM is declared extern inside CDefScriptScopeBase::GetVM()
+// in ivscript.h, which does not leak into this translation unit. Re-declare it
+// here (same approach as game/server/baseentity.cpp).
+extern IScriptVM *g_pScriptVM;
+
+// Entity <-> script handle helper (same as portal2/vscript_server.cpp, which is
+// not part of the hl2 build).
+inline HSCRIPT ToHScript( CBaseEntity *pEnt )
+{
+	if ( !pEnt || !g_pScriptVM )
+		return NULL;
+	return pEnt->GetScriptInstance();
+}
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
