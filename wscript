@@ -94,7 +94,9 @@ projects={
 		'utils/vtex',
 		'unicode',
 		'video',
-        'vscript',
+		# 'vscript' is added conditionally further down for portal/portal2 only.
+		# It is not part of the vendored tree, so listing it unconditionally makes
+		# every other game (hl2, episodic, ...) fail with "Cannot read the folder".
 	],
 	'tests': [
 		'appframework',
