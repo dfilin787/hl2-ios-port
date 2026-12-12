@@ -1,48 +1,42 @@
-*.mak
-*.mak.vpc_crc
-*.vpc_crc
-*.vpc.*
-*.project
-*obj_*
-.waf*
-.lock-waf*
-__pycache__
-*.pyc
-.vs/
-Debug/
-Debug_*/
-Release/
-Release_*/
-*.tlog/
-*.obj
-*.pch
-*.log
-*.idb
-*.pdb
-*.rc
-*.bin
-*.vcxproj*
-*.sln
-*.dll*
-*.exp
-*.ilk
-ValveETWProviderEvents.h
-game/client/*/client.lib
-game/server/*/server.lib
-.DS_Store
-build*/
-.cache/
-.ccache/
-waf3*/
-.vscode/
-.depproj/
-source-engine.sln
-Payload/
-*.ipa
-/Frameworks/
+# --- Build outputs produced by our iOS build ---
+/build*/
 /build-ios-deps/
+/Payload/
+/Frameworks/
 /lib/darwin/
+.ccache/
+*.ipa
+*.app/
+*.dSYM/
 
-# Prebuilt binaries not needed for iOS builds
+# --- Game content: NEVER commit. These are Valve's copyrighted assets.
+#     They must be supplied by the user from their own purchased copy.
+/hl2/
+/ep2/
+/episodic/
+/lostcoast/
+/portal/
+/portal2/
+*.vpk
+
+# --- Vendored submodule trees we deliberately keep out of the repo:
+#     lib/ holds prebuilt win32/android binaries (iOS libs are cross-compiled
+#     into lib/darwin/aarch64 by scripts/ios/build-deps.sh instead).
 /lib/
 /thirdparty/protobuf-2.6.1/bin/
+
+# --- OS / editor junk ---
+.DS_Store
+.vscode/
+__pycache__/
+*.pyc
+*.pdb
+*.obj
+*.dll
+*.dll.*
+*.exp
+*.ilk
+*.sln
+*.vcxproj
+*.vcxproj.*
+*.user
