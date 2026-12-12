@@ -86,6 +86,15 @@ bool C_BaseEntity::s_bInterpolate = true;
 
 bool C_BaseEntity::sm_bDisableTouchFuncs = false;	// Disables PhysicsTouch and PhysicsStartTouch function calls
 
+// VScript: the shared/portal code declares C_BaseEntity::GetScriptInstance() as a
+// virtual, but no client-side implementation ships in this tree (the client never
+// sets up a script scope for entities). Provide a valid definition so the vtable
+// is complete; it simply reports "no script instance".
+HSCRIPT C_BaseEntity::GetScriptInstance()
+{
+	return NULL;
+}
+
 static ConVar  r_drawrenderboxes( "r_drawrenderboxes", "0", FCVAR_CHEAT );  
 
 static bool g_bAbsRecomputationStack[8];
