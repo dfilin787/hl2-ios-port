@@ -120,7 +120,9 @@ def build(bld):
             '../public/tier1',
             '../common',
         ],
-        defines=['VSCRIPT_DLL_EXPORT', 'LUA_MOD_CASE_INSENSITIVE'],
+        # Inherit the global platform defines (POSIX=1, APPLE=1, _DLL_EXT...)
+        # so POSIX-gated socket code in sqdbg compiles instead of <winsock.h>.
+        defines=(bld.env.DEFINES or []) + ['VSCRIPT_DLL_EXPORT', 'LUA_MOD_CASE_INSENSITIVE'],
         cflags=['-fno-strict-aliasing'],
         cxxflags=[
             '-std=c++11',

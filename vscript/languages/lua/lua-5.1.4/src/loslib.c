@@ -36,7 +36,13 @@ static int os_pushresult (lua_State *L, int i, const char *filename) {
 
 
 static int os_execute (lua_State *L) {
+#if defined(__APPLE__)
+  /* system() is unavailable on iOS; script-side os.execute is a no-op there. */
+  (void)luaL_optstring(L, 1, NULL);
+  lua_pushinteger(L, -1);
+#else
   lua_pushinteger(L, system(luaL_optstring(L, 1, NULL)));
+#endif
   return 1;
 }
 
