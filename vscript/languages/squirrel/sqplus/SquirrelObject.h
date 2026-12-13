@@ -22,31 +22,31 @@ public:
   SquirrelObject Clone();
 	BOOL SetValue(const SquirrelObject &key,const SquirrelObject &val);
 	
-	BOOL SetValue(SQInteger key,const SquirrelObject &val);
-	BOOL SetValue(SQInteger key,bool b); // Compiler treats SQBool as SQInteger.
-	BOOL SetValue(SQInteger key,SQInteger n);
-	BOOL SetValue(SQInteger key,SQFloat f);
-	BOOL SetValue(SQInteger key,const SQChar *s);
+	BOOL SetValue(INT key,const SquirrelObject &val);
+	BOOL SetValue(INT key,bool b); // Compiler treats SQBool as INT.
+	BOOL SetValue(INT key,INT n);
+	BOOL SetValue(INT key,FLOAT f);
+	BOOL SetValue(INT key,const SQChar *s);
 
 	BOOL SetValue(const SQChar *key,const SquirrelObject &val);
 	BOOL SetValue(const SQChar *key,bool b);
-	BOOL SetValue(const SQChar *key,SQInteger n);
-	BOOL SetValue(const SQChar *key,SQFloat f);
+	BOOL SetValue(const SQChar *key,INT n);
+	BOOL SetValue(const SQChar *key,FLOAT f);
 	BOOL SetValue(const SQChar *key,const SQChar *s);
 
   BOOL SetUserPointer(const SQChar * key,SQUserPointer up);
   SQUserPointer GetUserPointer(const SQChar * key);
-  BOOL SetUserPointer(SQInteger key,SQUserPointer up);
-  SQUserPointer GetUserPointer(SQInteger key);
+  BOOL SetUserPointer(INT key,SQUserPointer up);
+  SQUserPointer GetUserPointer(INT key);
 
-  BOOL NewUserData(const SQChar * key,SQInteger size,SQUserPointer * typetag=0);
+  BOOL NewUserData(const SQChar * key,INT size,SQUserPointer * typetag=0);
   BOOL GetUserData(const SQChar * key,SQUserPointer * data,SQUserPointer * typetag=0);
   BOOL RawGetUserData(const SQChar * key,SQUserPointer * data,SQUserPointer * typetag=0);
 
   // === BEGIN Arrays ===
 
-  BOOL ArrayResize(SQInteger newSize);
-  BOOL ArrayExtend(SQInteger amount);
+  BOOL ArrayResize(INT newSize);
+  BOOL ArrayExtend(INT amount);
   BOOL ArrayReverse(void);
   SquirrelObject ArrayPop(SQBool returnPoppedVal=SQTrue);
 
@@ -70,15 +70,15 @@ public:
 	SQUserPointer GetInstanceUP(SQUserPointer tag) const;
 	SquirrelObject GetValue(const SQChar *key) const;
 	BOOL Exists(const SQChar *key) const;
-	SQFloat GetFloat(const SQChar *key) const;
-	SQInteger GetInt(const SQChar *key) const;
+	FLOAT GetFloat(const SQChar *key) const;
+	INT GetInt(const SQChar *key) const;
 	const SQChar *GetString(const SQChar *key) const;
 	bool GetBool(const SQChar *key) const;
-	SquirrelObject GetValue(SQInteger key) const;
-	SQFloat GetFloat(SQInteger key) const;
-	SQInteger GetInt(SQInteger key) const;
-	const SQChar *GetString(SQInteger key) const;
-	bool GetBool(SQInteger key) const;
+	SquirrelObject GetValue(INT key) const;
+	FLOAT GetFloat(INT key) const;
+	INT GetInt(INT key) const;
+	const SQChar *GetString(INT key) const;
+	bool GetBool(INT key) const;
 	SquirrelObject GetAttributes(const SQChar *key = NULL);
 	SQObjectType GetType();
 	HSQOBJECT & GetObjectHandle(){return _o;}
@@ -90,8 +90,8 @@ public:
 
   // === Get the type name of item/object through string key in a table or class. Returns NULL if the type name is not set (not an SqPlus registered type).
   const SQChar * GetTypeName(const SQChar * key);
-  // === Get the type name of item/object through SQInteger key in a table or class. Returns NULL if the type name is not set (not an SqPlus registered type).
-  const SQChar * GetTypeName(SQInteger key);
+  // === Get the type name of item/object through INT key in a table or class. Returns NULL if the type name is not set (not an SqPlus registered type).
+  const SQChar * GetTypeName(INT key);
   // === Get the type name of this object, else return NULL if not an SqPlus registered type.
   const SQChar * GetTypeName(void);
 
@@ -113,7 +113,7 @@ public:
 private:
 	BOOL GetSlot(const SQChar *name) const;
   BOOL RawGetSlot(const SQChar *name) const;
-	BOOL GetSlot(SQInteger key) const;
+	BOOL GetSlot(INT key) const;
 	HSQOBJECT _o;
 };
 
@@ -209,12 +209,12 @@ struct StackHandler {
 		sq_pushstring(v,s,-1);
 		return 1;
 	}
-	int Return(SQFloat f)
+	int Return(FLOAT f)
 	{
 		sq_pushfloat(v,f);
 		return 1;
 	}
-	int Return(SQInteger i)
+	int Return(INT i)
 	{
 		sq_pushinteger(v,i);
 		return 1;
