@@ -15,9 +15,17 @@ typedef int SOCKET;
 #define INVALID_SOCKET -1
 #define SOCKET_ERROR   -1
 #endif
+#ifdef type
+#	undef type
+#	define SQDBG_TYPE_MACRO_WAS_DEFINED 1
+#endif
 #include <set>
 #include <string>
 #include <vector>
+#ifdef SQDBG_TYPE_MACRO_WAS_DEFINED
+#	undef SQDBG_TYPE_MACRO_WAS_DEFINED
+#	define type(obj) ((obj)._type)
+#endif
 /*
 	see copyright notice in sqrdbg.h
 */
