@@ -252,8 +252,13 @@ static int GetOpenGLVersionPatch()
 
 static bool CheckBaseOpenGLVersion()
 {
+	// iOS/ANGLE only exposes OpenGL ES 3.0 (Metal has no 3.1/3.2 compute or
+	// tesselation stages). The renderer never uses 3.1+ entry points -- the sole
+	// version-gated extension, GL_ARB_sync (3.2), is #ifdef'd out on Apple
+	// (HAVE_GL_ARB_SYNC) -- so requiring 3.2 here only blocks a valid context.
+	// Matches the desktop togl path, which asks for 3.0.
 	const int NEED_MAJOR = 3;
-	const int NEED_MINOR = 2;
+	const int NEED_MINOR = 0;
 	const int NEED_PATCH = 0;
 
 	int major, minor, patch;

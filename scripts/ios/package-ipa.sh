@@ -170,6 +170,27 @@ echo "=== Writing Info.plist ==="
 sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/g" -e "s/__BUNDLE_NAME__/$BUNDLE_NAME/g" \
 	"$ROOT_DIR/launcher_main/ios/Info.plist" > "$APP_DIR/Info.plist"
 
+# Mobile UI assets: the touch-control button textures/materials
+# (materials/vgui/touch/*), touch settings dialogs and other engine-side
+# resources ship inside srceng-android's assets/extras_dir.vpk. The iOS
+# launcher already points the filesystem at <bundle>/extras_dir.vpk via
+# EXTRAS_VPK_PATH (launcher_main/ios/Launchdiag.m), so place the archive there.
+# Fetched at build time from nillerusr/srceng-android (master branch).
+EXTRAS_VPK="$ROOT_DIR/extra_assets/extras_dir.vpk"
+if [ ! -f "$EXTRAS_VPK" ]; then
+	echo "=== Fetching extras_dir.vpk (touch UI materials) from srceng-android ==="
+	mkdir -p "$ROOT_DIR/extra_assets"
+	curl -fL --retry 3 \
+		-o "$EXTRAS_VPK" \
+		"https://raw.githubusercontent.com/nillerusr/srceng-android/master/assets/extras_dir.vpk"
+fi
+if [ ! -f "$EXTRAS_VPK" ]; then
+	echo "error: could not fetch extras_dir.vpk (touch button materials) -- touch controls will render as missing textures" >&2
+else
+	echo "=== Installing extras_dir.vpk into $APP_DIR ==="
+	cp "$EXTRAS_VPK" "$APP_DIR/extras_dir.vpk"
+fi
+
 echo "=== Embedding frameworks ==="
 mkdir -p "$APP_DIR/Frameworks"
 cp -R "$FRAMEWORKS_DIR/SDL2.framework" "$APP_DIR/Frameworks/"
