@@ -93,7 +93,13 @@
 
 #define NUM_SERIAL_NUM_BITS		16 // (32 - NUM_ENT_ENTRY_BITS)
 #define NUM_SERIAL_NUM_SHIFT_BITS (32 - NUM_SERIAL_NUM_BITS)
-#define ENT_ENTRY_MASK			(( 1 << NUM_SERIAL_NUM_BITS) - 1)
+// The entry index occupies the low NUM_ENT_ENTRY_BITS bits (see
+// CBaseHandle::Init: m_Index = iEntry | (iSerialNumber << NUM_ENT_ENTRY_BITS)).
+// This was wrongly derived from NUM_SERIAL_NUM_BITS, giving (1<<16)-1 = 0xFFFF,
+// which let GetEntryIndex() return up to 65535 -- 3 bits of the serial number
+// leaked into the index. That overflows m_entinfoIndex[NUM_ENT_ENTRIES==8192]
+// and corrupts the adjacent CUtlVector -> SIGABRT on map load.
+#define ENT_ENTRY_MASK			(( 1 << NUM_ENT_ENTRY_BITS) - 1)
 
 
 // Networked ehandles use less bits to encode the serial number.
