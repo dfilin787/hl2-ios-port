@@ -1,14 +1,10 @@
 #include <stdio.h>
 
-#if !defined(POSIX) || defined(_GAMECONSOLE)
 extern "C"
 {
-#endif
 	#include "lua.h"
 	#include "lauxlib.h"
-#if !defined(POSIX) || defined(_GAMECONSOLE)
 }
-#endif
 
 #include "vec3.h"
 

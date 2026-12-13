@@ -13,19 +13,15 @@
 #endif
 #include "platform.h"
 
-#if !defined(POSIX) || defined(_GAMECONSOLE)
 extern "C"
 {
-#endif
 #include "lua.h"
 #include "lauxlib.h"
 #include "lualib.h"
 #include "lobject.h"
 #include "lstate.h"
 #include "ldo.h"
-#if !defined(POSIX) || defined(_GAMECONSOLE)
 }
-#endif
 
 #include "vec3.h"
 
