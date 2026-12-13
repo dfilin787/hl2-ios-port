@@ -341,10 +341,10 @@ inline void getVarNameTag(SQChar * buff,INT maxSize,const SQChar * scriptName) {
 } // getVarNameTag
 
 // Internal use only.
-int setVarFunc(HSQUIRRELVM v);
-int getVarFunc(HSQUIRRELVM v);
-int setInstanceVarFunc(HSQUIRRELVM v);
-int getInstanceVarFunc(HSQUIRRELVM v);
+SQInteger setVarFunc(HSQUIRRELVM v);
+SQInteger getVarFunc(HSQUIRRELVM v);
+SQInteger setInstanceVarFunc(HSQUIRRELVM v);
+SQInteger getInstanceVarFunc(HSQUIRRELVM v);
 
 // === BEGIN Helpers ===
 
@@ -521,7 +521,7 @@ inline SquirrelObject NewClassCopy(const SQChar * className,const T & classToCop
 
 // Return a new class copy on the stack from a varArgs function call.
 template<typename T>
-inline int ReturnCopy(HSQUIRRELVM v,const T & classToCopy) {
+inline SQInteger ReturnCopy(HSQUIRRELVM v,const T & classToCopy) {
   SquirrelObject so(NewClassCopy(GetTypeName(classToCopy),classToCopy));
   return StackHandler(v).Return(so);
 } // ReturnCopy
@@ -1190,7 +1190,7 @@ int Call(Callee & callee,RT (Callee::*func)(P1,P2,P3,P4,P5,P6,P7),HSQUIRRELVM v,
 
 template<typename Func>
 struct DirectCallFunction {
-  static inline int Dispatch(HSQUIRRELVM v) {
+  static inline SQInteger Dispatch(HSQUIRRELVM v) {
     StackHandler sa(v);
     int paramCount = sa.GetParamCount();
     Func * func = (Func *)sa.GetUserData(paramCount);
@@ -1203,7 +1203,7 @@ struct DirectCallFunction {
 template<typename Callee,typename Func>
 class DirectCallMemberFunction {
 public:
-  static inline int Dispatch(HSQUIRRELVM v) {
+  static inline SQInteger Dispatch(HSQUIRRELVM v) {
     StackHandler sa(v);
     int paramCount = sa.GetParamCount();
     unsigned char * ud = (unsigned char *)sa.GetUserData(paramCount);
@@ -1219,7 +1219,7 @@ public:
 template<typename Callee,typename Func>
 class DirectCallInstanceMemberFunction {
 public:
-  static inline int Dispatch(HSQUIRRELVM v) {
+  static inline SQInteger Dispatch(HSQUIRRELVM v) {
     StackHandler sa(v);
     Callee * instance = (Callee *)sa.GetInstanceUp(1,0);
     int paramCount = sa.GetParamCount();
@@ -1245,8 +1245,8 @@ public:
 template<typename Callee>
 class DirectCallInstanceMemberFunctionVarArgs {
 public:
-  typedef int (Callee::*FuncType)(HSQUIRRELVM);
-  static inline int Dispatch(HSQUIRRELVM v) {
+  typedef SQInteger (Callee::*FuncType)(HSQUIRRELVM);
+  static inline SQInteger Dispatch(HSQUIRRELVM v) {
     StackHandler sa(v);
     Callee * instance = (Callee *)sa.GetInstanceUp(1,0);
     int paramCount = sa.GetParamCount();
@@ -1307,7 +1307,7 @@ inline void sq_pushdirectinstanceclosure(HSQUIRRELVM v,const Callee & callee,Fun
 // === Class Instance call: class pointer retrieved from script class instance (variable arguments) ===
 
 template<typename Callee>
-inline void sq_pushdirectinstanceclosurevarargs(HSQUIRRELVM v,const Callee & callee,int (Callee::*func)(HSQUIRRELVM),SQUnsignedInteger nupvalues) {
+inline void sq_pushdirectinstanceclosurevarargs(HSQUIRRELVM v,const Callee & callee,SQInteger (Callee::*func)(HSQUIRRELVM),SQUnsignedInteger nupvalues) {
   unsigned char * up = (unsigned char *)sq_newuserdata(v,sizeof(func)); // Also pushed on stack.
   memcpy(up,&func,sizeof(func));
   sq_newclosure(v,DirectCallInstanceMemberFunctionVarArgs<Callee>::Dispatch,nupvalues+1);
@@ -1400,7 +1400,7 @@ inline void RegisterInstance(HSQUIRRELVM v,HSQOBJECT hclass,Callee & callee,Func
 // All the other Squirrel type-masks are passed normally.
 
 template<typename Callee>
-inline void RegisterInstanceVarArgs(HSQUIRRELVM v,HSQOBJECT hclass,Callee & callee,int (Callee::*func)(HSQUIRRELVM),const SQChar * name,const SQChar * typeMask=_T("*")) {
+inline void RegisterInstanceVarArgs(HSQUIRRELVM v,HSQOBJECT hclass,Callee & callee,SQInteger (Callee::*func)(HSQUIRRELVM),const SQChar * name,const SQChar * typeMask=_T("*")) {
   sq_pushobject(v,hclass);
   sq_pushstring(v,name,-1);
   sq_pushdirectinstanceclosurevarargs(v,callee,func,0);
@@ -1596,7 +1596,7 @@ BOOL CreateClass(HSQUIRRELVM v,SquirrelObject & newClass,SQUserPointer classType
 
 // Call PostConstruct() at the end of custom constructors.
 template<typename T>
-inline int PostConstruct(HSQUIRRELVM v,T * newClass,SQRELEASEHOOK hook) {
+inline SQInteger PostConstruct(HSQUIRRELVM v,T * newClass,SQRELEASEHOOK hook) {
 #ifdef SQ_USE_CLASS_INHERITANCE
   StackHandler sa(v);
   HSQOBJECT ho = sa.GetObjectHandle(1); // OT_INSTANCE
@@ -1657,7 +1657,7 @@ inline int PostConstruct(HSQUIRRELVM v,T * newClass,SQRELEASEHOOK hook) {
 
 template<typename T>
 struct ConstructReleaseClass {
-  static int construct(HSQUIRRELVM v) {
+  static SQInteger construct(HSQUIRRELVM v) {
     return PostConstruct<T>(v,new T(),release);
   } // construct
   SQ_DECLARE_RELEASE(T)
@@ -1924,16 +1924,16 @@ inline bool	Match(TypeWrapper<SquirrelObject>,HSQUIRRELVM v,int idx) { return tr
 
 inline void           Get(TypeWrapper<void>,HSQUIRRELVM v,int)                {}
 inline bool           Get(TypeWrapper<bool>,HSQUIRRELVM v,int idx)            { SQBool b; SQPLUS_CHECK_GET(sq_getbool(v,idx,&b)); return b != 0; }
-inline char           Get(TypeWrapper<char>,HSQUIRRELVM v,int idx)            { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<char>(i); }
-inline unsigned char  Get(TypeWrapper<unsigned char>,HSQUIRRELVM v,int idx)   { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned char>(i); }
-inline short          Get(TypeWrapper<short>,HSQUIRRELVM v,int idx)           { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<short>(i); }
-inline unsigned short	Get(TypeWrapper<unsigned short>,HSQUIRRELVM v,int idx)  { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned short>(i); }
-inline int            Get(TypeWrapper<int>,HSQUIRRELVM v,int idx)             { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return i; }
-inline unsigned int   Get(TypeWrapper<unsigned int>,HSQUIRRELVM v,int idx)    { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned int>(i); }
-inline long           Get(TypeWrapper<long>,HSQUIRRELVM v,int idx)            { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<long>(i); }
-inline unsigned long  Get(TypeWrapper<unsigned long>,HSQUIRRELVM v,int idx)   { INT i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned long>(i); }
-inline float          Get(TypeWrapper<float>,HSQUIRRELVM v,int idx)           { FLOAT f; SQPLUS_CHECK_GET(sq_getfloat(v,idx,&f)); return f; }
-inline double         Get(TypeWrapper<double>,HSQUIRRELVM v,int idx)          { FLOAT f; SQPLUS_CHECK_GET(sq_getfloat(v,idx,&f)); return static_cast<double>(f); }
+inline char           Get(TypeWrapper<char>,HSQUIRRELVM v,int idx)            { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<char>(i); }
+inline unsigned char  Get(TypeWrapper<unsigned char>,HSQUIRRELVM v,int idx)   { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned char>(i); }
+inline short          Get(TypeWrapper<short>,HSQUIRRELVM v,int idx)           { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<short>(i); }
+inline unsigned short	Get(TypeWrapper<unsigned short>,HSQUIRRELVM v,int idx)  { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned short>(i); }
+inline int            Get(TypeWrapper<int>,HSQUIRRELVM v,int idx)             { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return i; }
+inline unsigned int   Get(TypeWrapper<unsigned int>,HSQUIRRELVM v,int idx)    { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned int>(i); }
+inline long           Get(TypeWrapper<long>,HSQUIRRELVM v,int idx)            { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<long>(i); }
+inline unsigned long  Get(TypeWrapper<unsigned long>,HSQUIRRELVM v,int idx)   { SQInteger i; SQPLUS_CHECK_GET(sq_getinteger(v,idx,&i)); return static_cast<unsigned long>(i); }
+inline float          Get(TypeWrapper<float>,HSQUIRRELVM v,int idx)           { SQFloat f; SQPLUS_CHECK_GET(sq_getfloat(v,idx,&f)); return f; }
+inline double         Get(TypeWrapper<double>,HSQUIRRELVM v,int idx)          { SQFloat f; SQPLUS_CHECK_GET(sq_getfloat(v,idx,&f)); return static_cast<double>(f); }
 inline const SQChar * Get(TypeWrapper<const SQChar *>,HSQUIRRELVM v,int idx)  { const SQChar * s; SQPLUS_CHECK_GET(sq_getstring(v,idx,&s)); return s; }
 inline SquirrelNull   Get(TypeWrapper<SquirrelNull>,HSQUIRRELVM v,int idx)    { (void)v, (void)idx; return SquirrelNull();  }
 inline void *         Get(TypeWrapper<void *>,HSQUIRRELVM v,int idx)          { SQUserPointer p; SQPLUS_CHECK_GET(sq_getuserpointer(v,idx,&p)); return p; }
@@ -1993,7 +1993,7 @@ static int _##CLASSNAME##_release(SQUserPointer up,SQInteger size) { \
   }                                                                  \
   return 0;                                                          \
 }                                                                    \
-static int _##CLASSNAME##_constructor(HSQUIRRELVM v) {               \
+static SQInteger _##CLASSNAME##_constructor(HSQUIRRELVM v) {               \
   CLASSNAME * pc = new CLASSNAME();                                  \
   sq_setinstanceup(v,1,pc);                                          \
   sq_setreleasehook(v,1,_##CLASSNAME##_release);                     \
