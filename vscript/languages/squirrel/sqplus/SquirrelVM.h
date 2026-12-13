@@ -61,13 +61,13 @@ public:
     _root = vmSys._root;
   } // SetVMSys
 
-  static void PushValue(INT val) {
+  static void PushValue(SQInteger val) {
     sq_pushinteger(_VM,val);
   } // PushValue
-  static void PushValue(FLOAT val) {
+  static void PushValue(SQFloat val) {
     sq_pushfloat(_VM,val);
   } // PushValue
-  static void PushValue(bool val) { // Compiler treats SQBool as INT.
+  static void PushValue(bool val) { // Compiler treats SQBool as SQInteger.
     sq_pushbool(_VM,val);
   } // PushValue
   static void PushValue(SQChar * val) {
