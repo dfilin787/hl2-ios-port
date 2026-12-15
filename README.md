@@ -35,10 +35,10 @@ map loading, physics, AI and the touch controls all work natively on the device.
 
 ### Installation
 
-1. **Get an `.ipa`** — either:
-   - run the **"HL2 iOS Build (unsigned IPA)"** workflow in the *Actions* tab
-     (*Run workflow* → wait ~15 min → download the artifact), or
-   - build locally on a Mac: `./scripts/ios/build-deps.sh && ./scripts/ios/fetch-angle.sh && ./scripts/ios/package-ipa.sh`
+1. **Get an `.ipa`** — download it from the [Releases](../../releases) page.
+   (Rebuilding from source is optional: run the **"HL2 iOS Build (unsigned IPA)"**
+   workflow in the *Actions* tab, or build locally on a Mac with
+   `./scripts/ios/build-deps.sh && ./scripts/ios/fetch-angle.sh && ./scripts/ios/package-ipa.sh`.)
 2. **Sign and install** the unsigned `.ipa` with any sideloading tool
    (AltStore, Sideloadly, lcsign, GBox, Xcode, TrollStore, …) and your own certificate.
 3. **Copy the game content** to the device (see the next section).
@@ -141,10 +141,10 @@ Valve in any way.
 
 ### Установка
 
-1. **Получите `.ipa`** — либо:
-   - запустите воркфлоу **"HL2 iOS Build (unsigned IPA)"** во вкладке *Actions*
-     (*Run workflow* → подождите ~15 минут → скачайте артефакт), либо
-   - соберите локально на Mac: `./scripts/ios/build-deps.sh && ./scripts/ios/fetch-angle.sh && ./scripts/ios/package-ipa.sh`
+1. **Получите `.ipa`** — скачайте его со страницы [Релизы](../../releases).
+   (Пересборка из исходников опциональна: запустите воркфлоу **"HL2 iOS Build (unsigned IPA)"**
+   во вкладке *Actions* или соберите локально на Mac командами
+   `./scripts/ios/build-deps.sh && ./scripts/ios/fetch-angle.sh && ./scripts/ios/package-ipa.sh`.)
 2. **Подпишите и установите** unsigned-`.ipa` любым инструментом сидлоадинга
    (AltStore, Sideloadly, lcsign, GBox, Xcode, TrollStore, …) со своим сертификатом.
 3. **Скопируйте игровой контент** на устройство (см. следующий раздел).
