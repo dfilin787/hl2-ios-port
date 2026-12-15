@@ -68,6 +68,35 @@ Steps on your PC:
 
 You need roughly **5 GB** of free space on the device.
 
+### Language: interface and voice-over
+
+The game boots in English by default. You can switch the interface (menus, subtitles,
+HUD) and the voice-over separately:
+
+**Interface / subtitles (Russian example):**
+add `-language russian` to the *Command-line arguments* field in the app's launch
+dialog (it is persisted — you only type it once). Any language shipped with your
+Steam copy works (`_russian.txt`, `_french.txt`, … localization files).
+
+**Voice-over (Russian example):**
+voice lines are mounted through an explicit VPK line in `gameinfo.txt`, and Steam
+normally swaps it for the installed language — on iOS there is no Steam, so edit it
+once by hand:
+
+1. Open the *Files* app on the device → the app's folder → `Documents/hl2/gameinfo.txt`
+2. Find the line:
+   ```
+   game+mod			hl2/hl2_sound_vo_english.vpk
+   ```
+3. Change `_english` to your language:
+   ```
+   game+mod			hl2/hl2_sound_vo_russian.vpk
+   ```
+4. Save and start the game. The `hl2_sound_vo_russian_dir.vpk` archive must be present
+   in `Documents/hl2/` (it is, if you copied the whole folder).
+
+Do both steps and the game runs fully in Russian: text *and* voice.
+
 ### Reporting problems
 
 The app writes logs into its Documents folder:
@@ -173,6 +202,34 @@ Valve in any way.
    - `Steam/steamapps/common/Half-Life 2/platform/` → `Documents/platform/`
 
 Понадобится примерно **5 ГБ** свободного места на устройстве.
+
+### Язык: интерфейс и озвучка
+
+Игра стартует на английском. Интерфейс (меню, субтитры, HUD) и озвучка
+переключаются раздельно:
+
+**Интерфейс / субтитры (пример для русского):**
+добавьте `-language russian` в поле *Command-line arguments* в стартовом диалоге
+приложения (значение сохраняется — вводится один раз). Работает любой язык из вашей
+Steam-копии (файлы локализации `_russian.txt`, `_french.txt`, …).
+
+**Озвучка (пример для русского):**
+озвучка монтируется отдельной строкой VPK в `gameinfo.txt` — обычно её подменяет сам
+Steam под язык установки, но на iOS Steam нет, поэтому правим один раз руками:
+
+1. Откройте на устройстве приложение «Файлы» → папку приложения → `Documents/hl2/gameinfo.txt`
+2. Найдите строку:
+   ```
+   game+mod			hl2/hl2_sound_vo_english.vpk
+   ```
+3. Замените `_english` на свой язык:
+   ```
+   game+mod			hl2/hl2_sound_vo_russian.vpk
+   ```
+4. Сохраните и запустите игру. Файл `hl2_sound_vo_russian_dir.vpk` должен лежать
+   в `Documents/hl2/` (он там есть, если вы копировали папку целиком).
+
+Выполните оба шага — и игра полностью на русском: и текст, и озвучка.
 
 ### Сообщение о проблемах
 
