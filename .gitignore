@@ -18,6 +18,7 @@
 /portal/
 /portal2/
 *.vpk
+!extra_assets/extras_dir.vpk
 
 # --- Vendored submodule trees we deliberately keep out of the repo:
 #     lib/ holds prebuilt win32/android binaries (iOS libs are cross-compiled
