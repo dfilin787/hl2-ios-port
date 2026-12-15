@@ -184,7 +184,7 @@ void IOS_LaunchDialog( void )
 	}
 	else
 	{
-		[args setText:@"-dev 2 -log -language russian"];
+		[args setText:@"-dev 2 -log"];
 	}
 
 	scroll.contentSize=CGSizeMake(250, 200);
