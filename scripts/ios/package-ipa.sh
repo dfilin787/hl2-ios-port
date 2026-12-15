@@ -171,21 +171,20 @@ sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/g" -e "s/__BUNDLE_NAME__/$BUNDLE_NAME/g" \
 	"$ROOT_DIR/launcher_main/ios/Info.plist" > "$APP_DIR/Info.plist"
 
 # Mobile UI assets: the touch-control button textures/materials
-# (materials/vgui/touch/*), touch settings dialogs and other engine-side
-# resources ship inside srceng-android's assets/extras_dir.vpk. The iOS
-# launcher already points the filesystem at <bundle>/extras_dir.vpk via
-# EXTRAS_VPK_PATH (launcher_main/ios/Launchdiag.m), so place the archive there.
-# Fetched at build time from nillerusr/srceng-android (master branch).
+# (materials/vgui/touch/*) and touch settings dialogs. The iOS launcher
+# already points the filesystem at <bundle>/extras_dir.vpk via EXTRAS_VPK_PATH
+# (launcher_main/ios/Launchdiag.m), so place the archive there.
+#
+# We ship a filtered copy in extra_assets/extras_dir.vpk instead of using
+# srceng-android's as-is: the upstream archive also carries shaders/fxc/*.vcs
+# for vertexlit_and_unlit_generic and skin, built for a different engine
+# revision. Those shadow the matching .vcs from the user's game content
+# (EXTRAS mounts as GAME+PLATFORM before gameinfo search paths), producing
+# "Couldn't load combo" spam and a black first frame. The filtered archive
+# keeps only the UI materials (vmt/vtf/res) -- 3.9 MB vs 25 MB.
 EXTRAS_VPK="$ROOT_DIR/extra_assets/extras_dir.vpk"
 if [ ! -f "$EXTRAS_VPK" ]; then
-	echo "=== Fetching extras_dir.vpk (touch UI materials) from srceng-android ==="
-	mkdir -p "$ROOT_DIR/extra_assets"
-	curl -fL --retry 3 \
-		-o "$EXTRAS_VPK" \
-		"https://raw.githubusercontent.com/nillerusr/srceng-android/master/assets/extras_dir.vpk"
-fi
-if [ ! -f "$EXTRAS_VPK" ]; then
-	echo "error: could not fetch extras_dir.vpk (touch button materials) -- touch controls will render as missing textures" >&2
+	echo "error: $EXTRAS_VPK missing (touch button materials) -- touch controls will render as missing textures" >&2
 else
 	echo "=== Installing extras_dir.vpk into $APP_DIR ==="
 	cp "$EXTRAS_VPK" "$APP_DIR/extras_dir.vpk"
