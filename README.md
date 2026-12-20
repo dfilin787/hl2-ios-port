@@ -1,5 +1,5 @@
 # Half-Life 2 for iOS
-
+Updates & discussion: https://t.me/dfilin787_works_github
 **English** | [Русский](#русский)
 
 ---
